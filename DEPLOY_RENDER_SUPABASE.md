@@ -31,7 +31,7 @@ The app will create its own tables on first request.
 
 Render deploys most easily from GitHub.
 
-Do not commit `config.php`, `data/`, `node_modules/`, or local database files.
+Do not commit `data/`, `node_modules/`, `dist/`, or local database files.
 
 ## 3. Create Render Web Service
 
@@ -55,7 +55,7 @@ Render will:
 
 1. Install React dependencies.
 2. Build the React app.
-3. Install PHP Postgres/MySQL extensions.
+3. Install PHP Postgres support.
 4. Serve React from `/`.
 5. Serve PHP API routes from `/api`.
 

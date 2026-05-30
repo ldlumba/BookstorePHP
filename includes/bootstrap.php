@@ -35,17 +35,7 @@ function appConfig(): array
         $defaults['database'] = databaseConfigFromUrl($databaseUrl);
     }
 
-    $configPath = __DIR__ . '/../config.php';
-    if (!is_file($configPath)) {
-        return $defaults;
-    }
-
-    $config = require $configPath;
-    if (!is_array($config)) {
-        return $defaults;
-    }
-
-    return array_replace_recursive($defaults, $config);
+    return $defaults;
 }
 
 function databaseConfigFromUrl(string $url): array
@@ -59,7 +49,7 @@ function databaseConfigFromUrl(string $url): array
     }
 
     $scheme = $parts['scheme'] ?? 'postgres';
-    $driver = str_starts_with($scheme, 'postgres') ? 'pgsql' : $scheme;
+    $driver = str_starts_with($scheme, 'postgres') ? 'pgsql' : 'sqlite';
 
     return [
         'driver' => $driver,
@@ -83,15 +73,7 @@ function db(): PDO
     $config = appConfig()['database'];
     $driver = $config['driver'] ?? 'sqlite';
 
-    if ($driver === 'mysql') {
-        $host = $config['host'] ?? 'localhost';
-        $database = $config['database'] ?? '';
-        $charset = $config['charset'] ?? 'utf8mb4';
-        $port = $config['port'] ?? null;
-        $portSegment = $port ? ';port=' . $port : '';
-        $dsn = "mysql:host={$host}{$portSegment};dbname={$database};charset={$charset}";
-        $pdo = new PDO($dsn, $config['username'] ?? '', $config['password'] ?? '');
-    } elseif ($driver === 'pgsql') {
+    if ($driver === 'pgsql') {
         $host = $config['host'] ?? 'localhost';
         $database = $config['database'] ?? '';
         $port = $config['port'] ?? 5432;
@@ -122,9 +104,7 @@ function db(): PDO
 
 function initializeDatabase(PDO $pdo, string $driver): void
 {
-    if ($driver === 'mysql') {
-        initializeMySqlDatabase($pdo);
-    } elseif ($driver === 'pgsql') {
+    if ($driver === 'pgsql') {
         initializePostgresDatabase($pdo);
     } else {
         initializeSqliteDatabase($pdo);
@@ -183,70 +163,6 @@ function initializeSqliteDatabase(PDO $pdo): void
             FOREIGN KEY (book_id) REFERENCES books(id)
         );
     ");
-}
-
-function initializeMySqlDatabase(PDO $pdo): void
-{
-    $statements = [
-        "CREATE TABLE IF NOT EXISTS users (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            name VARCHAR(120) NOT NULL,
-            email VARCHAR(190) NOT NULL UNIQUE,
-            password_hash VARCHAR(255) NOT NULL,
-            role VARCHAR(30) NOT NULL DEFAULT 'customer',
-            is_member TINYINT(1) NOT NULL DEFAULT 1,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-
-        "CREATE TABLE IF NOT EXISTS books (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            category VARCHAR(80) NOT NULL,
-            title VARCHAR(190) NOT NULL,
-            author VARCHAR(160) NOT NULL,
-            price DECIMAL(10,2) NOT NULL,
-            image_url TEXT NOT NULL,
-            overview TEXT NOT NULL,
-            is_new_release TINYINT(1) NOT NULL DEFAULT 0,
-            is_bestseller TINYINT(1) NOT NULL DEFAULT 0
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-
-        "CREATE TABLE IF NOT EXISTS orders (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            user_id INT UNSIGNED NOT NULL,
-            subtotal DECIMAL(10,2) NOT NULL,
-            discount_rate DECIMAL(5,4) NOT NULL,
-            total DECIMAL(10,2) NOT NULL,
-            payment DECIMAL(10,2) NOT NULL,
-            change_due DECIMAL(10,2) NOT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            INDEX orders_user_id_index (user_id),
-            CONSTRAINT orders_user_id_foreign
-                FOREIGN KEY (user_id) REFERENCES users(id)
-                ON DELETE CASCADE
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-
-        "CREATE TABLE IF NOT EXISTS order_items (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            order_id INT UNSIGNED NOT NULL,
-            book_id INT UNSIGNED NOT NULL,
-            title VARCHAR(190) NOT NULL,
-            quantity INT UNSIGNED NOT NULL,
-            unit_price DECIMAL(10,2) NOT NULL,
-            line_total DECIMAL(10,2) NOT NULL,
-            INDEX order_items_order_id_index (order_id),
-            INDEX order_items_book_id_index (book_id),
-            CONSTRAINT order_items_order_id_foreign
-                FOREIGN KEY (order_id) REFERENCES orders(id)
-                ON DELETE CASCADE,
-            CONSTRAINT order_items_book_id_foreign
-                FOREIGN KEY (book_id) REFERENCES books(id)
-                ON DELETE RESTRICT
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    ];
-
-    foreach ($statements as $statement) {
-        $pdo->exec($statement);
-    }
 }
 
 function initializePostgresDatabase(PDO $pdo): void

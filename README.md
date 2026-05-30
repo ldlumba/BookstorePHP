@@ -1,8 +1,8 @@
 # Book Haven
 
-Book Haven is a bookstore web application with a React storefront and PHP API functions. The frontend handles the user interface, while PHP handles the main application logic: authentication, book data, checkout, receipts, transaction history, and admin totals.
+Book Haven is a bookstore web application with a React storefront and PHP API functions. The frontend provides the user interface, while PHP handles authentication, book data, checkout, receipts, transaction history, and admin totals.
 
-Live demo:
+## Live Demo
 
 ```text
 https://bookstorephp.onrender.com
@@ -21,31 +21,50 @@ Render free-tier apps may take a moment to wake after inactivity.
 - Receipt view with print support
 - Per-user transaction history
 - Admin dashboard for earnings, orders, and customers
-- Database support for SQLite, MySQL, and PostgreSQL
+- SQLite for local development
+- Supabase PostgreSQL for deployed persistence
 
 ## Tech Stack
 
-- Frontend: React, Vite, CSS
-- Backend: PHP, PDO
-- Local database: SQLite
-- Deployment database: Supabase PostgreSQL
-- Deployment target: Render Docker web service
-- Alternative legacy hosting: InfinityFree with MySQL
+- React
+- Vite
+- PHP
+- PDO
+- SQLite
+- Supabase PostgreSQL
+- Docker
+- Render
 
 ## Project Structure
 
 ```text
-api/                     PHP JSON API endpoints
-includes/bootstrap.php    Shared PHP database/session/helper functions
-src/                     React frontend source
-docker/.htaccess         Apache routing for Render deployment
-Dockerfile               Render Docker build
-render.yaml              Render service blueprint
-DEPLOY_RENDER_SUPABASE.md Deployment guide for Render + Supabase
-DEPLOY_INFINITYFREE.md   Legacy PHP/MySQL deployment guide
+api/                      PHP JSON API endpoints
+includes/bootstrap.php     Shared PHP database/session/helper functions
+src/                      React frontend source
+docker/.htaccess          Apache routing for Render deployment
+Dockerfile                Render Docker build
+render.yaml               Render service blueprint
+DEPLOY_RENDER_SUPABASE.md Deployment guide
 ```
 
-The older PHP page files such as `shop.php`, `login.php`, and `admin.php` remain in the project for legacy PHP-page hosting. The recommended deployment uses the React app and `/api` PHP endpoints.
+## Usage
+
+Open the live web app:
+
+```text
+https://bookstorephp.onrender.com
+```
+
+Basic flow:
+
+1. Browse or search for books.
+2. Open a book to view its details.
+3. Register or log in.
+4. Add books to the cart.
+5. Enter payment and finish checkout.
+6. View transaction history and receipts.
+
+Admin users can log in to view total earnings, orders, and customer counts.
 
 ## Local Development
 
@@ -54,7 +73,7 @@ Requirements:
 - PHP with PDO SQLite enabled
 - Node.js and npm
 
-Install frontend dependencies:
+Install dependencies:
 
 ```bash
 npm install
@@ -96,10 +115,16 @@ The build output is generated in `dist/`. This folder is ignored by git because 
 
 ## API Health Check
 
-When the PHP server is running, verify the API:
+Local:
 
 ```text
 http://localhost:8000/api/health.php
+```
+
+Deployed:
+
+```text
+https://bookstorephp.onrender.com/api/health.php
 ```
 
 Expected response:
@@ -132,18 +157,10 @@ CORS_ALLOWED_ORIGIN=
 
 Leave `CORS_ALLOWED_ORIGIN` blank when React and PHP are served by the same Render app.
 
-Full instructions are available in:
+Full instructions are in:
 
 ```text
 DEPLOY_RENDER_SUPABASE.md
-```
-
-## Legacy InfinityFree Deployment
-
-InfinityFree can host the older PHP-page version with MySQL. This is no longer the recommended deployment path, but it remains documented in:
-
-```text
-DEPLOY_INFINITYFREE.md
 ```
 
 ## Demo Admin
@@ -157,9 +174,9 @@ Password: admin123
 
 Change this password before using the project outside a demo environment.
 
-## Notes
+## Repository Notes
 
-- Do not commit `config.php`; use `config.example.php` as a template.
-- Do not commit `data/`, `node_modules/`, or `dist/`.
-- Render free services may sleep after inactivity.
+- `data/`, `node_modules/`, and `dist/` are ignored.
+- Local SQLite data is not committed.
+- Render builds the frontend from source during deployment.
 - Supabase free projects may pause after inactivity.
