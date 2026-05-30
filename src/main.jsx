@@ -18,7 +18,9 @@ async function api(path, options = {}) {
     },
     ...options,
   });
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => {
+    throw new Error("The API returned an invalid response. Check the backend logs.");
+  });
   if (!response.ok || data.ok === false) {
     throw new Error(data.error || "Request failed.");
   }
@@ -43,7 +45,7 @@ function App() {
   useEffect(() => {
     Promise.all([api("books.php"), api("session.php")])
       .then(([bookData, sessionData]) => {
-        setBooks(bookData.books);
+        setBooks(bookData.books || []);
         setUser(sessionData.user);
       })
       .catch((error) => setToast(error.message))

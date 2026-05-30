@@ -3,6 +3,18 @@ declare(strict_types=1);
 
 require __DIR__ . '/../includes/bootstrap.php';
 
+ini_set('display_errors', '0');
+
+set_exception_handler(function (Throwable $error): void {
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'ok' => false,
+        'error' => 'Server error. Check deployment logs and database connection settings.',
+    ]);
+    exit;
+});
+
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigin = getenv('CORS_ALLOWED_ORIGIN') ?: '';
 
