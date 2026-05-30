@@ -1,65 +1,154 @@
 # Book Haven
 
-Book Haven is now a React storefront backed by PHP API functions. The important application work, including authentication, book data, checkout, orders, receipts, and admin totals, is handled by PHP. The React layer provides the user interface.
+Book Haven is a bookstore web application with a React storefront and PHP API functions. The frontend handles the user interface, while PHP handles the main application logic: authentication, book data, checkout, receipts, transaction history, and admin totals.
+
+Live demo:
+
+```text
+https://bookstorephp.onrender.com
+```
+
+Render free-tier apps may take a moment to wake after inactivity.
 
 ## Features
 
-- React shop interface with responsive layout
+- Responsive React bookstore interface
 - PHP JSON API endpoints under `/api`
 - Customer registration and login
-- Optional member status for checkout discounts
-- Book search, categories, and detail pages
-- Order checkout saved to SQLite locally, MySQL on classic hosting, or Postgres on Supabase
+- Member checkout discount support
+- Book catalog, search, categories, and detail pages
+- Cart and checkout flow
+- Receipt view with print support
 - Per-user transaction history
-- Admin dashboard with total earnings, customer count, order count, and all transactions
+- Admin dashboard for earnings, orders, and customers
+- Database support for SQLite, MySQL, and PostgreSQL
 
-## Run Locally
+## Tech Stack
 
-Install PHP with the SQLite PDO extension enabled, then run the PHP API:
+- Frontend: React, Vite, CSS
+- Backend: PHP, PDO
+- Local database: SQLite
+- Deployment database: Supabase PostgreSQL
+- Deployment target: Render Docker web service
+- Alternative legacy hosting: InfinityFree with MySQL
 
-```powershell
+## Project Structure
+
+```text
+api/                     PHP JSON API endpoints
+includes/bootstrap.php    Shared PHP database/session/helper functions
+src/                     React frontend source
+docker/.htaccess         Apache routing for Render deployment
+Dockerfile               Render Docker build
+render.yaml              Render service blueprint
+DEPLOY_RENDER_SUPABASE.md Deployment guide for Render + Supabase
+DEPLOY_INFINITYFREE.md   Legacy PHP/MySQL deployment guide
+```
+
+The older PHP page files such as `shop.php`, `login.php`, and `admin.php` remain in the project for legacy PHP-page hosting. The recommended deployment uses the React app and `/api` PHP endpoints.
+
+## Local Development
+
+Requirements:
+
+- PHP with PDO SQLite enabled
+- Node.js and npm
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the PHP API server:
+
+```bash
 php -S localhost:8000
 ```
 
-In another terminal, run the React app:
+In another terminal, start the React dev server:
 
-```powershell
-npm install
+```bash
 npm run dev
 ```
 
-Open the Vite URL, usually:
+Open:
 
 ```text
 http://localhost:5173
 ```
 
-The SQLite database is created automatically at `data/bookstore.sqlite` on first load.
-
-The older PHP page files still exist for reference, but the deployment-ready frontend is the React app.
-
-## Recommended Deployment
-
-Use:
+The local SQLite database is created automatically at:
 
 ```text
-Render Docker web service + Supabase Postgres
+data/bookstore.sqlite
 ```
 
-See `DEPLOY_RENDER_SUPABASE.md`.
+## Build
 
-## InfinityFree Deployment
+Create a production frontend build:
 
-InfinityFree is still possible for the older PHP-page deployment. For that, use MySQL instead of SQLite:
+```bash
+npm run build
+```
 
-1. Create a MySQL database in the InfinityFree control panel.
-2. Copy `config.example.php` to `config.php`.
-3. Put your InfinityFree MySQL credentials in `config.php`.
-4. Upload the project files, including `config.php`, to `htdocs`.
+The build output is generated in `dist/`. This folder is ignored by git because Render builds it during deployment.
 
-See `DEPLOY_INFINITYFREE.md` for the full guide.
+## API Health Check
+
+When the PHP server is running, verify the API:
+
+```text
+http://localhost:8000/api/health.php
+```
+
+Expected response:
+
+```json
+{"ok":true,"status":"healthy"}
+```
+
+## Deployment
+
+Recommended deployment:
+
+```text
+Render Docker web service + Supabase PostgreSQL
+```
+
+Use Supabase's **Transaction pooler** connection string as the Render `DATABASE_URL`.
+
+Required Render environment variable:
+
+```text
+DATABASE_URL=postgresql://...
+```
+
+Optional environment variable:
+
+```text
+CORS_ALLOWED_ORIGIN=
+```
+
+Leave `CORS_ALLOWED_ORIGIN` blank when React and PHP are served by the same Render app.
+
+Full instructions are available in:
+
+```text
+DEPLOY_RENDER_SUPABASE.md
+```
+
+## Legacy InfinityFree Deployment
+
+InfinityFree can host the older PHP-page version with MySQL. This is no longer the recommended deployment path, but it remains documented in:
+
+```text
+DEPLOY_INFINITYFREE.md
+```
 
 ## Demo Admin
+
+The app seeds a demo admin account on first database initialization:
 
 ```text
 Email: admin@bookhaven.test
@@ -67,3 +156,10 @@ Password: admin123
 ```
 
 Change this password before using the project outside a demo environment.
+
+## Notes
+
+- Do not commit `config.php`; use `config.example.php` as a template.
+- Do not commit `data/`, `node_modules/`, or `dist/`.
+- Render free services may sleep after inactivity.
+- Supabase free projects may pause after inactivity.
